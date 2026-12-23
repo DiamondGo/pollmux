@@ -1,5 +1,7 @@
 # pollmux
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 An HTTP virtual connection and yamux multiplexing library for Go. It supports finite HTTP batches, streaming HTTP in either direction, and WebSocket transport, with optional session resumption after transport failures.
 
 pollmux handles **how bytes move between two machines**, not what those bytes mean or which application roles the endpoints play. Roles, endpoints, subdomains, and client identifiers belong in the opaque `meta` map. Applications supply authentication, routing, stream handling, and lifecycle policy.
@@ -402,3 +404,7 @@ go test ./...
 ```
 
 [batch_resume_test.go](batch_resume_test.go) covers deterministic lost upload responses and truncated download bodies, raw offset deduplication/replay, malformed or ambiguous offsets, incomplete and oversized uploads, stalled bodies, lifecycle failures, capability/backward compatibility, concurrent streams, and repeated transport kills for pure-batch and both mixed HTTP combinations. Stream and WebSocket recovery tests are in [resume_test.go](resume_test.go); reconnect timing behavior is covered in [reconnect_test.go](reconnect_test.go).
+
+## License
+
+Licensed under [MITNC-1.0](LICENSE) (`SPDX-License-Identifier: LicenseRef-MITNC-1.0`). MIT-style permissive terms for everyone except Anthropic, PBC — see [the-shop/mitnc](https://github.com/the-shop/mitnc). Third-party dependencies retain their own licenses.
