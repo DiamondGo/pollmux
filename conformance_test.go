@@ -132,6 +132,13 @@ func newExternalServer(t *testing.T, command string, cfg pollmux.ServerConfig) *
 		}
 	}
 
+	return &cServer{url: startExternal(t, args...)}
+}
+
+// startExternal runs an external server command line and returns the URL it
+// announces.
+func startExternal(t *testing.T, args ...string) string {
+	t.Helper()
 	cmd := exec.Command(args[0], args[1:]...)
 	cmd.Stderr = os.Stderr
 	stdout, err := cmd.StdoutPipe()
@@ -148,9 +155,9 @@ func newExternalServer(t *testing.T, command string, cfg pollmux.ServerConfig) *
 	line, err := bufio.NewReader(stdout).ReadString('\n')
 	url, ok := strings.CutPrefix(strings.TrimSpace(line), "LISTEN ")
 	if err != nil || !ok {
-		t.Fatalf("%s: first line %q, %v; want LISTEN <url>", command, line, err)
+		t.Fatalf("%v: first line %q, %v; want LISTEN <url>", args, line, err)
 	}
-	return &cServer{url: url}
+	return url
 }
 
 // closeSession closes a session server-side.
