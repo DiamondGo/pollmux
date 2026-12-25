@@ -50,7 +50,7 @@ func (g *group) Wait() error {
 }
 
 var externalTransports = []struct {
-	name string
+	name   string
 	stream bool
 	upload string
 }{
