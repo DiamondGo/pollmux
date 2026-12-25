@@ -1,0 +1,237 @@
+{
+  "description": "Resumable byte layer. 'recv': receiving offset+data against a contiguous receive offset (deliver, duplicate, gap). 'ack': applying a cumulative ack to send state (advance, ignore, bad_ack). 'resume_range': whether a peer's recv_offset in a resume handshake is acceptable given [acked_offset, send_offset]. 'offset_header': parsing X-Send-Offset / X-Recv-Offset header values. 'resume_messages': resume request/response bodies.",
+  "spec": "PROTOCOL.md §14",
+  "recv": [
+    {
+      "name": "in_order",
+      "recv_offset": 10,
+      "off": 10,
+      "data_hex": "616263",
+      "result": "deliver",
+      "delivered_hex": "616263",
+      "new_recv_offset": 13
+    },
+    {
+      "name": "from_zero",
+      "recv_offset": 0,
+      "off": 0,
+      "data_hex": "61",
+      "result": "deliver",
+      "delivered_hex": "61",
+      "new_recv_offset": 1
+    },
+    {
+      "name": "full_duplicate",
+      "recv_offset": 10,
+      "off": 5,
+      "data_hex": "6162636465",
+      "result": "duplicate",
+      "delivered_hex": "",
+      "new_recv_offset": 10
+    },
+    {
+      "name": "duplicate_before",
+      "recv_offset": 10,
+      "off": 2,
+      "data_hex": "6162",
+      "result": "duplicate",
+      "delivered_hex": "",
+      "new_recv_offset": 10
+    },
+    {
+      "name": "partial_overlap",
+      "recv_offset": 10,
+      "off": 8,
+      "data_hex": "6162636465",
+      "result": "deliver",
+      "delivered_hex": "636465",
+      "new_recv_offset": 13
+    },
+    {
+      "name": "gap",
+      "recv_offset": 10,
+      "off": 11,
+      "data_hex": "61",
+      "result": "gap",
+      "delivered_hex": "",
+      "new_recv_offset": 10
+    }
+  ],
+  "ack": [
+    {
+      "name": "advance",
+      "acked_offset": 100,
+      "send_offset": 200,
+      "ack": 150,
+      "result": "advance",
+      "new_acked_offset": 150
+    },
+    {
+      "name": "advance_to_send_offset",
+      "acked_offset": 100,
+      "send_offset": 200,
+      "ack": 200,
+      "result": "advance",
+      "new_acked_offset": 200
+    },
+    {
+      "name": "equal_is_ignored",
+      "acked_offset": 100,
+      "send_offset": 200,
+      "ack": 100,
+      "result": "ignore",
+      "new_acked_offset": 100
+    },
+    {
+      "name": "older_is_ignored",
+      "acked_offset": 100,
+      "send_offset": 200,
+      "ack": 50,
+      "result": "ignore",
+      "new_acked_offset": 100
+    },
+    {
+      "name": "beyond_send_offset",
+      "acked_offset": 100,
+      "send_offset": 200,
+      "ack": 201,
+      "result": "bad_ack",
+      "new_acked_offset": 0
+    }
+  ],
+  "resume_range": [
+    {
+      "name": "at_acked",
+      "acked_offset": 100,
+      "send_offset": 200,
+      "peer_recv": 100,
+      "accept": true
+    },
+    {
+      "name": "inside",
+      "acked_offset": 100,
+      "send_offset": 200,
+      "peer_recv": 150,
+      "accept": true
+    },
+    {
+      "name": "at_send_offset",
+      "acked_offset": 100,
+      "send_offset": 200,
+      "peer_recv": 200,
+      "accept": true
+    },
+    {
+      "name": "below_acked",
+      "acked_offset": 100,
+      "send_offset": 200,
+      "peer_recv": 99,
+      "accept": false
+    },
+    {
+      "name": "above_send_offset",
+      "acked_offset": 100,
+      "send_offset": 200,
+      "peer_recv": 201,
+      "accept": false
+    }
+  ],
+  "offset_header": [
+    {
+      "name": "zero",
+      "values": [
+        "0"
+      ],
+      "valid": true
+    },
+    {
+      "name": "decimal",
+      "values": [
+        "123456"
+      ],
+      "valid": true,
+      "value": 123456
+    },
+    {
+      "name": "max_u64",
+      "values": [
+        "18446744073709551615"
+      ],
+      "valid": true,
+      "value": 18446744073709551615
+    },
+    {
+      "name": "overflow",
+      "values": [
+        "18446744073709551616"
+      ],
+      "valid": false
+    },
+    {
+      "name": "missing",
+      "values": [],
+      "valid": false
+    },
+    {
+      "name": "empty",
+      "values": [
+        ""
+      ],
+      "valid": false
+    },
+    {
+      "name": "negative",
+      "values": [
+        "-1"
+      ],
+      "valid": false
+    },
+    {
+      "name": "plus_sign",
+      "values": [
+        "+1"
+      ],
+      "valid": false
+    },
+    {
+      "name": "hex",
+      "values": [
+        "0x10"
+      ],
+      "valid": false
+    },
+    {
+      "name": "whitespace",
+      "values": [
+        " 1"
+      ],
+      "valid": false
+    },
+    {
+      "name": "duplicated",
+      "values": [
+        "1",
+        "1"
+      ],
+      "valid": false
+    }
+  ],
+  "resume_messages": [
+    {
+      "name": "request",
+      "kind": "resume_request",
+      "json": {
+        "protocol_version": 1,
+        "recv_offset": 4096
+      }
+    },
+    {
+      "name": "response",
+      "kind": "resume_response",
+      "json": {
+        "resumed": true,
+        "recv_offset": 8192
+      }
+    }
+  ]
+}

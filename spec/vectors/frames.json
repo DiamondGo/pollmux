@@ -1,0 +1,231 @@
+{
+  "description": "Stream frame encoding (type u8, length u32 BE, payload). 'encode' cases give a frame and its exact bytes. 'decode' cases give a body, the bound on Data payload length, the frames a decoder must yield in order, and how the body ends: eof (clean), truncated (transport failure), too_large (length bound violated).",
+  "spec": "PROTOCOL.md §10",
+  "encode": [
+    {
+      "name": "data",
+      "type": 1,
+      "data_hex": "68656c6c6f",
+      "hex": "010000000568656c6c6f"
+    },
+    {
+      "name": "data_single_byte",
+      "type": 1,
+      "data_hex": "00",
+      "hex": "010000000100"
+    },
+    {
+      "name": "heartbeat",
+      "type": 2,
+      "data_hex": "",
+      "hex": "0200000000"
+    },
+    {
+      "name": "end",
+      "type": 3,
+      "data_hex": "",
+      "hex": "0300000000"
+    },
+    {
+      "name": "gone",
+      "type": 4,
+      "data_hex": "",
+      "hex": "0400000000"
+    },
+    {
+      "name": "ack_zero",
+      "type": 5,
+      "offset": 0,
+      "data_hex": "",
+      "hex": "05000000080000000000000000"
+    },
+    {
+      "name": "ack",
+      "type": 5,
+      "offset": 72623859790382856,
+      "data_hex": "",
+      "hex": "05000000080102030405060708"
+    },
+    {
+      "name": "ack_max",
+      "type": 5,
+      "offset": 18446744073709551615,
+      "data_hex": "",
+      "hex": "0500000008ffffffffffffffff"
+    },
+    {
+      "name": "seqdata",
+      "type": 6,
+      "offset": 1000,
+      "data_hex": "616263",
+      "hex": "060000000b00000000000003e8616263"
+    },
+    {
+      "name": "seqdata_offset_zero",
+      "type": 6,
+      "offset": 0,
+      "data_hex": "ff",
+      "hex": "06000000090000000000000000ff"
+    }
+  ],
+  "decode": [
+    {
+      "name": "empty_body",
+      "description": "a body with no bytes ends cleanly",
+      "max_payload": 262144,
+      "hex": "",
+      "frames": [],
+      "end": "eof"
+    },
+    {
+      "name": "sequence_then_eof",
+      "description": "clean EOF at a frame boundary is equivalent to End",
+      "max_payload": 262144,
+      "hex": "010000000568656c6c6f0200000000010000000568656c6c6f",
+      "frames": [
+        {
+          "type": 1,
+          "data_hex": "68656c6c6f"
+        },
+        {
+          "type": 2,
+          "data_hex": ""
+        },
+        {
+          "type": 1,
+          "data_hex": "68656c6c6f"
+        }
+      ],
+      "end": "eof"
+    },
+    {
+      "name": "explicit_end",
+      "description": "End is the last frame of a leg",
+      "max_payload": 262144,
+      "hex": "02000000000300000000",
+      "frames": [
+        {
+          "type": 2,
+          "data_hex": ""
+        },
+        {
+          "type": 3,
+          "data_hex": ""
+        }
+      ],
+      "end": "eof"
+    },
+    {
+      "name": "gone",
+      "description": "",
+      "max_payload": 262144,
+      "hex": "010000000568656c6c6f0400000000",
+      "frames": [
+        {
+          "type": 1,
+          "data_hex": "68656c6c6f"
+        },
+        {
+          "type": 4,
+          "data_hex": ""
+        }
+      ],
+      "end": "eof"
+    },
+    {
+      "name": "resumable_sequence",
+      "description": "",
+      "max_payload": 262144,
+      "hex": "0500000008000000000000002a060000000b000000000000000778797a0200000000",
+      "frames": [
+        {
+          "type": 5,
+          "offset": 42,
+          "data_hex": ""
+        },
+        {
+          "type": 6,
+          "offset": 7,
+          "data_hex": "78797a"
+        },
+        {
+          "type": 2,
+          "data_hex": ""
+        }
+      ],
+      "end": "eof"
+    },
+    {
+      "name": "truncated_header",
+      "description": "EOF inside a header is a transport failure",
+      "max_payload": 262144,
+      "hex": "02000000000100",
+      "frames": [
+        {
+          "type": 2,
+          "data_hex": ""
+        }
+      ],
+      "end": "truncated"
+    },
+    {
+      "name": "truncated_payload",
+      "description": "EOF inside a payload is a transport failure",
+      "max_payload": 262144,
+      "hex": "010000000568656c6c",
+      "frames": [],
+      "end": "truncated"
+    },
+    {
+      "name": "data_too_large",
+      "description": "Data length above the bound is rejected before reading the payload",
+      "max_payload": 4,
+      "hex": "010000000568656c6c6f",
+      "frames": [],
+      "end": "too_large"
+    },
+    {
+      "name": "data_at_bound",
+      "description": "",
+      "max_payload": 5,
+      "hex": "010000000568656c6c6f",
+      "frames": [
+        {
+          "type": 1,
+          "data_hex": "68656c6c6f"
+        }
+      ],
+      "end": "eof"
+    },
+    {
+      "name": "seqdata_bound_includes_offset",
+      "description": "SeqData may carry max_payload data bytes plus its 8-byte offset",
+      "max_payload": 3,
+      "hex": "060000000b000000000000000778797a",
+      "frames": [
+        {
+          "type": 6,
+          "offset": 7,
+          "data_hex": "78797a"
+        }
+      ],
+      "end": "eof"
+    },
+    {
+      "name": "seqdata_too_large",
+      "description": "",
+      "max_payload": 2,
+      "hex": "060000000b000000000000000778797a",
+      "frames": [],
+      "end": "too_large"
+    },
+    {
+      "name": "ack_too_large",
+      "description": "an Ack payload longer than 8 bytes is rejected regardless of max_payload",
+      "max_payload": 262144,
+      "hex": "05000000090000000000000000ff",
+      "frames": [],
+      "end": "too_large"
+    }
+  ]
+}

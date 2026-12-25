@@ -1,0 +1,5509 @@
+{
+  "description": "Connect negotiation. Each case gives the server's offer (poll_mode 'stream' offers streamed directions; reference defaults for every limit), the exact request body, and the expected answer: status, negotiated fields, limits, and meta. session_id is random and not pinned; it must be non-empty.",
+  "spec": "PROTOCOL.md §5–§7",
+  "cases": [
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=none",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=upload",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream+upload",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream+ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=upload+ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream+upload+ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=upload+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream+upload+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream+ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=upload+ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream+upload+ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=upload+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream+upload+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream+ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream+upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream+upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=false/request=stream+upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=none",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=upload",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream+upload",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream+ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=upload+ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream+upload+ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=upload+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream+upload+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream+ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=upload+ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream+upload+ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=upload+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream+upload+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream+ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream+upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream+upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=false,resume=true/request=stream+upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=none",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=upload",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream+upload",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream+ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=upload+ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream+upload+ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=upload+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream+upload+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream+ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=upload+ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream+upload+ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=upload+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream+upload+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream+ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream+upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream+upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=false/request=stream+upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=none",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=upload",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream+upload",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream+ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=upload+ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream+upload+ws",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=upload+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream+upload+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "resumable": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream+ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "resumable": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=upload+ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "resumable": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream+upload+ws+resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "resumable": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=upload+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream+upload+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream+ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream+upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream+upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=batch,ws=true,resume=true/request=stream+upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=none",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=upload",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream+upload",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream+ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=upload+ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream+upload+ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=upload+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream+upload+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream+ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=upload+ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream+upload+ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=upload+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream+upload+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream+ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream+upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream+upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=false/request=stream+upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=none",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=upload",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream+upload",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream+ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=upload+ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream+upload+ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=upload+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream+upload+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "resumable": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream+ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=upload+ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream+upload+ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "resumable": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=upload+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream+upload+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream+ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream+upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream+upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=false,resume=true/request=stream+upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": false,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=none",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=upload",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream+upload",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream+ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=upload+ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream+upload+ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=upload+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream+upload+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream+ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=upload+ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream+upload+ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=upload+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream+upload+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream+ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream+upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream+upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=false/request=stream+upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=none",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=upload",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream+upload",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream+ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=upload+ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream+upload+ws",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=upload+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream+upload+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "resumable": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "resumable": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream+ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "transport": "websocket",
+        "resumable": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=upload+ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "resumable": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream+upload+ws+resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "resumable": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=upload+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream+upload+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream+ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream+upload+ws+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream+upload+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "transport": "websocket",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "transport": "websocket",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "negotiate/server=stream,ws=true,resume=true/request=stream+upload+ws+resume+batch_resume",
+      "server": {
+        "poll_mode": "stream",
+        "enable_websocket": true,
+        "enable_resume": true
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_stream_mode\":true,\"prefer_stream_upload\":true,\"prefer_websocket\":true,\"prefer_resume\":true,\"batch_resume\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "stream",
+        "upload_stream_mode": "stream",
+        "transport": "websocket",
+        "resumable": true,
+        "batch_resume": true,
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144,
+          "heartbeat_interval_ms": 10000,
+          "stream_max_duration_ms": 45000,
+          "resume_grace_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "meta_is_echoed",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"meta\":{\"role\":\"consumer\",\"endpoint\":\"e1\"}}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        },
+        "meta": {
+          "endpoint": "e1",
+          "role": "consumer"
+        }
+      }
+    },
+    {
+      "name": "unknown_fields_are_ignored",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"future_field\":{\"x\":1},\"prefer_something_new\":true}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "poll_interval_ms_accepted",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":1,\"prefer_resume\":true,\"batch_resume\":true,\"poll_interval_ms\":500}",
+      "response": {
+        "status": 200,
+        "poll_mode": "batch",
+        "limits": {
+          "max_send_bytes": 1048576,
+          "poll_timeout_ms": 30000,
+          "session_timeout_ms": 60000,
+          "poll_buffer_bytes": 262144
+        }
+      }
+    },
+    {
+      "name": "error/version_missing",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{}",
+      "response": {
+        "status": 426
+      }
+    },
+    {
+      "name": "error/empty_body",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "",
+      "response": {
+        "status": 426
+      }
+    },
+    {
+      "name": "error/version_2",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":2}",
+      "response": {
+        "status": 426
+      }
+    },
+    {
+      "name": "error/version_0",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":0}",
+      "response": {
+        "status": 426
+      }
+    },
+    {
+      "name": "error/malformed_json",
+      "server": {
+        "poll_mode": "batch",
+        "enable_websocket": false,
+        "enable_resume": false
+      },
+      "request_body": "{\"protocol_version\":",
+      "response": {
+        "status": 400
+      }
+    }
+  ]
+}
