@@ -23,6 +23,7 @@ if [[ "${1:-}" == "--check" ]]; then
 	exit 0
 fi
 
+cp -r "$tmp/vectors" "$root/spec/vectors.new"
 rm -rf "$root/spec/vectors"
-cp -r "$tmp/vectors" "$root/spec/vectors"
+mv "$root/spec/vectors.new" "$root/spec/vectors"
 echo "spec/vectors synced to pollmux-spec $rev"

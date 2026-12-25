@@ -40,7 +40,7 @@ func main() {
 		pollMode   = flag.String("poll-mode", pollmux.PollModeBatch, "batch, or stream to offer streamed directions")
 		websocket  = flag.Bool("websocket", false, "offer WebSocket transport")
 		resume     = flag.Bool("resume", false, "offer resumable sessions")
-		token      = flag.String("token", "", "require Authorization: Bearer <token> on connect")
+		token      = flag.String("token", "", "require Authorization: Bearer <token> on connect (default $POLLMUX_TOKEN)")
 		pollTO     = flag.Duration("poll-timeout", 0, "long-poll timeout (0: default)")
 		sessionTO  = flag.Duration("session-timeout", 0, "idle session timeout (0: default)")
 		pollBuffer = flag.Int("poll-buffer", 0, "poll buffer bytes (0: default)")
@@ -51,6 +51,9 @@ func main() {
 		verbose    = flag.Bool("v", false, "log diagnostics to stderr")
 	)
 	flag.Parse()
+	if *token == "" {
+		*token = os.Getenv("POLLMUX_TOKEN")
+	}
 
 	var logger *slog.Logger
 	if *verbose {
@@ -104,7 +107,9 @@ func main() {
 	fmt.Printf("LISTEN http://%s\n", ln.Addr())
 
 	srv := &http.Server{Handler: mux}
+	shutdown := make(chan struct{})
 	go func() {
+		defer close(shutdown)
 		sig := make(chan os.Signal, 1)
 		signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
 		<-sig
@@ -116,10 +121,14 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	<-shutdown
 }
 
 func routes(store *pollmux.SessionStore, cfg pollmux.ServerConfig, hooks pollmux.Hooks, prefix string) *http.ServeMux {
-	p := strings.TrimRight(prefix, "/")
+	p := "/" + strings.Trim(prefix, "/")
+	if p == "/" {
+		p = ""
+	}
 	mux := http.NewServeMux()
 	mux.Handle("POST "+p+"/connect", pollmux.ConnectHandler(store, cfg, hooks))
 	mux.Handle("POST "+p+"/{id}/poll", pollmux.PollHandler(store, cfg, hooks))

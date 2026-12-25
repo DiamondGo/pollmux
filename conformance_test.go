@@ -11,6 +11,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -30,6 +31,14 @@ const (
 	fAck       = 0x05
 	fSeqData   = 0x06
 )
+
+// client bounds every request, body included, so a server that stops
+// producing bytes fails a test instead of hanging it.
+var client = &http.Client{Timeout: 10 * time.Second}
+
+// maxFrame bounds the frames these tests accept, far above anything they
+// provoke.
+const maxFrame = 1 << 20
 
 type cServer struct {
 	url   string
@@ -66,7 +75,7 @@ func (cs *cServer) connect(t *testing.T, req map[string]any) pollmux.ConnectResp
 	t.Helper()
 	req["protocol_version"] = pollmux.ProtocolVersion
 	body, _ := json.Marshal(req)
-	resp, err := http.Post(cs.url+"/tunnel/connect", "application/json", bytes.NewReader(body))
+	resp, err := client.Post(cs.url+"/tunnel/connect", "application/json", bytes.NewReader(body))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,7 +98,7 @@ func (cs *cServer) do(t *testing.T, method, path string, hdr map[string]string, 
 	for k, v := range hdr {
 		req.Header.Set(k, v)
 	}
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := client.Do(req)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,7 +126,11 @@ func (cs *cServer) poll(t *testing.T, id string) (int, []byte) {
 func (cs *cServer) receive(t *testing.T, id string, n int) []byte {
 	t.Helper()
 	var got []byte
+	deadline := time.Now().Add(10 * time.Second)
 	for len(got) < n {
+		if time.Now().After(deadline) {
+			t.Fatalf("received %d of %d bytes before the deadline", len(got), n)
+		}
 		status, b := cs.poll(t, id)
 		if status != http.StatusOK && status != http.StatusNoContent {
 			t.Fatalf("poll = %d", status)
@@ -143,7 +156,11 @@ func readFrame(r io.Reader) (cFrame, error) {
 	if _, err := io.ReadFull(r, h[:]); err != nil {
 		return cFrame{}, err
 	}
-	p := make([]byte, binary.BigEndian.Uint32(h[1:]))
+	n := binary.BigEndian.Uint32(h[1:])
+	if n > maxFrame {
+		return cFrame{}, fmt.Errorf("frame length %d exceeds %d", n, maxFrame)
+	}
+	p := make([]byte, n)
 	if _, err := io.ReadFull(r, p); err != nil {
 		return cFrame{}, err
 	}
@@ -193,8 +210,12 @@ func TestConformance9_1PollOnClosedSession(t *testing.T) {
 		status, _ := cs.poll(t, cr.SessionID)
 		done <- status
 	}()
-	time.Sleep(100 * time.Millisecond)
 	s, _ := cs.store.Get(cr.SessionID)
+	for deadline := time.Now().Add(5 * time.Second); s.PollInFlight() == 0; time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("poll never parked")
+		}
+	}
 	s.Close()
 	select {
 	case status := <-done:
@@ -265,7 +286,7 @@ func TestConformance11StreamDownload(t *testing.T) {
 	req, _ := http.NewRequest("POST", cs.url+"/tunnel/"+cr.SessionID+"/poll", nil)
 	req.Header.Set(pollmux.HeaderReceiveOnly, "true")
 	start := time.Now()
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := client.Do(req)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -319,7 +340,7 @@ func TestConformance11StreamDownloadGone(t *testing.T) {
 	cr := cs.connect(t, map[string]any{"prefer_stream_mode": true})
 	req, _ := http.NewRequest("POST", cs.url+"/tunnel/"+cr.SessionID+"/poll", nil)
 	req.Header.Set(pollmux.HeaderReceiveOnly, "true")
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := client.Do(req)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -354,7 +375,7 @@ func upload(t *testing.T, cs *cServer, id string, hdr map[string]string, body []
 	for k, v := range hdr {
 		req.Header.Set(k, v)
 	}
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := client.Do(req)
 	if err != nil {
 		return 0, err
 	}
