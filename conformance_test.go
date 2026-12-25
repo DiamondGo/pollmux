@@ -4,8 +4,16 @@ package pollmux_test
 // HTTP and WebSocket as PROTOCOL.md in pollmux-spec describes it. Each test
 // is named after the section it checks. Nothing here uses unexported code,
 // so the tests double as worked examples for implementers.
+//
+// With POLLMUX_CONFORMANCE_SERVER set, the same tests run against another
+// implementation's server instead. It is a command line (split on spaces)
+// that accepts pollmux-testserver's flags; each test starts it with -mode raw
+// and the settings it needs. Tests that need WebSocket or resumable sessions
+// are skipped unless POLLMUX_CONFORMANCE_OFFERS lists "websocket" or
+// "resume" (comma-separated).
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/binary"
@@ -15,6 +23,10 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"os/exec"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -42,13 +54,20 @@ const maxFrame = 1 << 20
 
 type cServer struct {
 	url   string
-	store *pollmux.SessionStore
+	store *pollmux.SessionStore // nil for an external server
 }
+
+// closeMarker, sent upstream, makes an external server's raw echo close the
+// session (pollmux-testserver -close-on).
+const closeMarker = "<<pollmux-conformance-close>>"
 
 // newConformanceServer runs the reference server with an application that
 // echoes every session byte back.
 func newConformanceServer(t *testing.T, cfg pollmux.ServerConfig) *cServer {
 	t.Helper()
+	if cmd := os.Getenv("POLLMUX_CONFORMANCE_SERVER"); cmd != "" {
+		return newExternalServer(t, cmd, cfg)
+	}
 	store := pollmux.NewSessionStore()
 	hooks := pollmux.Hooks{OnConnect: func(s *pollmux.Session, _ map[string]string) error {
 		go func() { io.Copy(s, s); s.Close() }()
@@ -69,6 +88,97 @@ func newConformanceServer(t *testing.T, cfg pollmux.ServerConfig) *cServer {
 		ts.Close()
 	})
 	return &cServer{url: ts.URL, store: store}
+}
+
+func newExternalServer(t *testing.T, command string, cfg pollmux.ServerConfig) *cServer {
+	t.Helper()
+	offers := strings.Split(os.Getenv("POLLMUX_CONFORMANCE_OFFERS"), ",")
+	if cfg.EnableWebSocket && !slices.Contains(offers, "websocket") {
+		t.Skip("external server does not offer WebSocket")
+	}
+	if cfg.EnableResume && !slices.Contains(offers, "resume") {
+		t.Skip("external server does not offer resumable sessions")
+	}
+	args := strings.Fields(command)
+	args = append(args, "-mode", "raw", "-close-on", closeMarker)
+	if cfg.PollMode != "" {
+		args = append(args, "-poll-mode", cfg.PollMode)
+	}
+	if cfg.EnableWebSocket {
+		args = append(args, "-websocket")
+	}
+	if cfg.EnableResume {
+		args = append(args, "-resume")
+	}
+	for _, d := range []struct {
+		flag string
+		v    time.Duration
+	}{
+		{"-poll-timeout", cfg.PollTimeout},
+		{"-session-timeout", cfg.SessionTimeout},
+		{"-heartbeat", cfg.HeartbeatInterval},
+		{"-stream-max-duration", cfg.StreamMaxDuration},
+	} {
+		if d.v > 0 {
+			args = append(args, d.flag, d.v.String())
+		}
+	}
+	for _, n := range []struct {
+		flag string
+		v    int
+	}{{"-poll-buffer", cfg.PollBufferSize}, {"-max-send", cfg.MaxSendBytes}} {
+		if n.v > 0 {
+			args = append(args, n.flag, strconv.Itoa(n.v))
+		}
+	}
+
+	cmd := exec.Command(args[0], args[1:]...)
+	cmd.Stderr = os.Stderr
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		cmd.Process.Kill()
+		cmd.Wait()
+	})
+	line, err := bufio.NewReader(stdout).ReadString('\n')
+	url, ok := strings.CutPrefix(strings.TrimSpace(line), "LISTEN ")
+	if err != nil || !ok {
+		t.Fatalf("%s: first line %q, %v; want LISTEN <url>", command, line, err)
+	}
+	return &cServer{url: url}
+}
+
+// closeSession closes a session server-side.
+func (cs *cServer) closeSession(t *testing.T, id string) {
+	t.Helper()
+	if cs.store != nil {
+		s, _ := cs.store.Get(id)
+		s.Close()
+		return
+	}
+	if status := cs.send(t, id, []byte(closeMarker)); status != http.StatusOK {
+		t.Fatalf("sending the close marker = %d", status)
+	}
+}
+
+// waitParked waits until a download request is parked on the session.
+func (cs *cServer) waitParked(t *testing.T, id string) {
+	t.Helper()
+	if cs.store == nil {
+		time.Sleep(300 * time.Millisecond)
+		return
+	}
+	s, _ := cs.store.Get(id)
+	for deadline := time.Now().Add(5 * time.Second); s.PollInFlight() == 0; time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("poll never parked")
+		}
+	}
 }
 
 func (cs *cServer) connect(t *testing.T, req map[string]any) pollmux.ConnectResponse {
@@ -210,13 +320,8 @@ func TestConformance9_1PollOnClosedSession(t *testing.T) {
 		status, _ := cs.poll(t, cr.SessionID)
 		done <- status
 	}()
-	s, _ := cs.store.Get(cr.SessionID)
-	for deadline := time.Now().Add(5 * time.Second); s.PollInFlight() == 0; time.Sleep(5 * time.Millisecond) {
-		if time.Now().After(deadline) {
-			t.Fatal("poll never parked")
-		}
-	}
-	s.Close()
+	cs.waitParked(t, cr.SessionID)
+	cs.closeSession(t, cr.SessionID)
 	select {
 	case status := <-done:
 		if status != http.StatusGone {
@@ -431,9 +536,17 @@ func TestConformance12_3UndecodableFrame(t *testing.T) {
 
 func TestConformance12_3ClosedSession(t *testing.T) {
 	cs, cr := streamServer(t)
-	s, _ := cs.store.Get(cr.SessionID)
-	s.Close()
-	status, err := upload(t, cs, cr.SessionID, nil, frame(fData, []byte("x")))
+	cs.closeSession(t, cr.SessionID)
+	// An external server closes the session asynchronously after reading
+	// the marker; a leg that still finds it open just echoes "x".
+	var status int
+	var err error
+	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
+		status, err = upload(t, cs, cr.SessionID, nil, frame(fData, []byte("x")))
+		if err != nil || status != http.StatusOK {
+			break
+		}
+	}
 	if err != nil || (status != http.StatusGone && status != http.StatusNotFound) {
 		t.Fatalf("leg on closed session = %d %v, want 410 or 404", status, err)
 	}

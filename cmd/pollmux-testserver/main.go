@@ -5,7 +5,9 @@
 // connections, then serves until killed. What it does with a session depends
 // on -mode:
 //
-//   - raw: echo every byte of the session back.
+//   - raw: echo every byte of the session back. With -close-on, a read that
+//     contains the marker closes the session instead (how black-box tests
+//     close a session server-side).
 //   - yamux-echo: run a yamux server session and echo every stream.
 //   - yamux-open: run a yamux client session, open one stream, write
 //     -greeting on it, then echo it. This is the role an application server
@@ -13,6 +15,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"flag"
@@ -37,6 +40,7 @@ func main() {
 		prefix     = flag.String("prefix", "/tunnel", "path prefix of the endpoints")
 		mode       = flag.String("mode", "yamux-echo", "raw, yamux-echo or yamux-open")
 		greeting   = flag.String("greeting", "hello\n", "first bytes written on the stream opened by -mode yamux-open")
+		closeOn    = flag.String("close-on", "", "-mode raw: close the session when the upstream bytes contain this marker")
 		pollMode   = flag.String("poll-mode", pollmux.PollModeBatch, "batch, or stream to offer streamed directions")
 		websocket  = flag.Bool("websocket", false, "offer WebSocket transport")
 		resume     = flag.Bool("resume", false, "offer resumable sessions")
@@ -73,7 +77,7 @@ func main() {
 		Logger:            logger,
 	}
 
-	serve, err := sessionServer(*mode, *greeting)
+	serve, err := sessionServer(*mode, *greeting, *closeOn)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
@@ -138,12 +142,26 @@ func routes(store *pollmux.SessionStore, cfg pollmux.ServerConfig, hooks pollmux
 	return mux
 }
 
-func sessionServer(mode, greeting string) (func(*pollmux.Session), error) {
+func sessionServer(mode, greeting, closeOn string) (func(*pollmux.Session), error) {
 	switch mode {
 	case "raw":
 		return func(s *pollmux.Session) {
-			io.Copy(s, s)
-			s.Close()
+			defer s.Close()
+			buf := make([]byte, 64<<10)
+			for {
+				n, err := s.Read(buf)
+				if n > 0 {
+					if closeOn != "" && bytes.Contains(buf[:n], []byte(closeOn)) {
+						return
+					}
+					if _, werr := s.Write(buf[:n]); werr != nil {
+						return
+					}
+				}
+				if err != nil {
+					return
+				}
+			}
 		}, nil
 	case "yamux-echo":
 		return func(s *pollmux.Session) {

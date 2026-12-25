@@ -10,9 +10,12 @@ import (
 	"github.com/DiamondGo/pollmux"
 )
 
+// closeMarker closes a raw-mode session (-close-on).
+const closeMarker = "<<close>>"
+
 func startServer(t *testing.T, mode string, cfg pollmux.ServerConfig) string {
 	t.Helper()
-	serve, err := sessionServer(mode, "hello\n")
+	serve, err := sessionServer(mode, "hello\n", closeMarker)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,6 +63,18 @@ func roundTrip(t *testing.T, rw io.ReadWriter, msg string) {
 func TestRawEcho(t *testing.T) {
 	url := startServer(t, "raw", pollmux.ServerConfig{})
 	roundTrip(t, connect(t, &pollmux.Connector{BaseURL: url}), "raw bytes")
+}
+
+func TestRawCloseOn(t *testing.T) {
+	url := startServer(t, "raw", pollmux.ServerConfig{})
+	conn := connect(t, &pollmux.Connector{BaseURL: url})
+	roundTrip(t, conn, "before")
+	if _, err := io.WriteString(conn, "x"+closeMarker); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := conn.Read(make([]byte, 16)); err == nil {
+		t.Fatalf("read %d bytes after the close marker, want the session to end", n)
+	}
 }
 
 func TestYamuxEcho(t *testing.T) {
