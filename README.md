@@ -89,6 +89,8 @@ func tunnelRoutes(
 }
 ```
 
+To end a session from the application, call `pollmux.CloseSession`: it removes the session from the store and runs `Hooks.OnDisconnect`. `Session.Close`, which is also what closing a yamux session over it does, only closes the session: it answers 410 until the sweeper forgets it, `SessionTimeout` later, and `OnDisconnect` does not run.
+
 The standard router supplies the `id` path value. With another router, configure [`ServerConfig.SessionIDFunc`](handler.go#L60) to extract it. Middleware must preserve streaming, WebSocket upgrade, and response-controller capabilities; do not wrap these routes in middleware that buffers entire responses.
 
 For an **existing client function**, with `ctx`, `baseURL`, and `token` supplied by the application, configure and connect as follows:

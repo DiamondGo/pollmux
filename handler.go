@@ -266,7 +266,9 @@ type Hooks struct {
 	// X-Local-Health.
 	OnPoll func(s *Session, r *http.Request)
 
-	// OnDisconnect runs when a session ends, whatever ended it.
+	// OnDisconnect runs once when the server ends a session: DELETE,
+	// eviction, a protocol violation or CloseSession. It does not run when
+	// the application closes the session itself with Session.Close.
 	OnDisconnect func(s *Session, reason DisconnectReason)
 }
 
