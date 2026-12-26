@@ -1,0 +1,454 @@
+{
+  "description": "yamux frames and scenarios against the reference peer (hashicorp/yamux v0.1.2 with pollmux's configuration). In a scenario, 'peer' is the implementation under test talking to the reference over a byte stream, and the reference application performs the ref_* operations on the single stream in play.",
+  "spec": "YAMUX_PROFILE.md",
+  "ops": {
+    "expect": "peer reads exactly the bytes in hex",
+    "expect_closed": "peer reads until the connection closes; the bytes read must be empty or exactly hex",
+    "ref_accept": "reference application accepts the next incoming stream",
+    "ref_close": "reference application closes the stream",
+    "ref_open": "reference application opens a stream",
+    "ref_open_fails": "reference application's attempt to open a stream fails",
+    "ref_read": "reference application reads exactly the bytes in hex",
+    "ref_read_eof": "reference application's read reports end of stream",
+    "ref_read_reset": "reference application's read fails with an error other than end of stream",
+    "ref_read_zeros": "reference application reads count zero bytes",
+    "ref_write": "reference application writes hex on the stream",
+    "send": "peer writes hex, followed by filler_zeros zero bytes if set"
+  },
+  "frames": [
+    {
+      "name": "open_stream_window_update_syn",
+      "version": 0,
+      "type": 1,
+      "flags": 1,
+      "stream_id": 1,
+      "length": 0,
+      "payload_hex": "",
+      "hex": "000100010000000100000000"
+    },
+    {
+      "name": "accept_stream_window_update_ack",
+      "version": 0,
+      "type": 1,
+      "flags": 2,
+      "stream_id": 1,
+      "length": 0,
+      "payload_hex": "",
+      "hex": "000100020000000100000000"
+    },
+    {
+      "name": "data",
+      "version": 0,
+      "type": 0,
+      "flags": 0,
+      "stream_id": 1,
+      "length": 5,
+      "payload_hex": "68656c6c6f",
+      "hex": "00000000000000010000000568656c6c6f"
+    },
+    {
+      "name": "data_with_syn",
+      "version": 0,
+      "type": 0,
+      "flags": 1,
+      "stream_id": 3,
+      "length": 2,
+      "payload_hex": "6869",
+      "hex": "0000000100000003000000026869"
+    },
+    {
+      "name": "window_update_delta",
+      "version": 0,
+      "type": 1,
+      "flags": 0,
+      "stream_id": 1,
+      "length": 131072,
+      "payload_hex": "",
+      "hex": "000100000000000100020000"
+    },
+    {
+      "name": "half_close_fin",
+      "version": 0,
+      "type": 1,
+      "flags": 4,
+      "stream_id": 1,
+      "length": 0,
+      "payload_hex": "",
+      "hex": "000100040000000100000000"
+    },
+    {
+      "name": "reset_rst",
+      "version": 0,
+      "type": 1,
+      "flags": 8,
+      "stream_id": 1,
+      "length": 0,
+      "payload_hex": "",
+      "hex": "000100080000000100000000"
+    },
+    {
+      "name": "ping_request",
+      "version": 0,
+      "type": 2,
+      "flags": 1,
+      "stream_id": 0,
+      "length": 16909060,
+      "payload_hex": "",
+      "hex": "000200010000000001020304"
+    },
+    {
+      "name": "ping_reply",
+      "version": 0,
+      "type": 2,
+      "flags": 2,
+      "stream_id": 0,
+      "length": 16909060,
+      "payload_hex": "",
+      "hex": "000200020000000001020304"
+    },
+    {
+      "name": "go_away_normal",
+      "version": 0,
+      "type": 3,
+      "flags": 0,
+      "stream_id": 0,
+      "length": 0,
+      "payload_hex": "",
+      "hex": "000300000000000000000000"
+    },
+    {
+      "name": "go_away_protocol_error",
+      "version": 0,
+      "type": 3,
+      "flags": 0,
+      "stream_id": 0,
+      "length": 1,
+      "payload_hex": "",
+      "hex": "000300000000000000000001"
+    },
+    {
+      "name": "go_away_internal_error",
+      "version": 0,
+      "type": 3,
+      "flags": 0,
+      "stream_id": 0,
+      "length": 2,
+      "payload_hex": "",
+      "hex": "000300000000000000000002"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "ping_is_answered",
+      "description": "A Ping request is answered with a Ping reply carrying the same opaque value.",
+      "reference_role": "server",
+      "steps": [
+        {
+          "op": "send",
+          "hex": "000200010000000001020304"
+        },
+        {
+          "op": "expect",
+          "hex": "000200020000000001020304"
+        }
+      ]
+    },
+    {
+      "name": "accept_exchange_half_close",
+      "description": "Peer opens stream 1; reference accepts with ACK; data both ways; peer half-closes with FIN; reference still writes; reference closes with FIN.",
+      "reference_role": "server",
+      "steps": [
+        {
+          "op": "send",
+          "hex": "000100010000000100000000"
+        },
+        {
+          "op": "ref_accept"
+        },
+        {
+          "op": "expect",
+          "hex": "000100020000000100000000"
+        },
+        {
+          "op": "send",
+          "hex": "00000000000000010000000568656c6c6f"
+        },
+        {
+          "op": "ref_read",
+          "hex": "68656c6c6f"
+        },
+        {
+          "op": "ref_write",
+          "hex": "776f726c64"
+        },
+        {
+          "op": "expect",
+          "hex": "000000000000000100000005776f726c64"
+        },
+        {
+          "op": "send",
+          "hex": "000100040000000100000000"
+        },
+        {
+          "op": "ref_read_eof"
+        },
+        {
+          "op": "ref_write",
+          "hex": "6c617465"
+        },
+        {
+          "op": "expect",
+          "hex": "0000000000000001000000046c617465"
+        },
+        {
+          "op": "ref_close"
+        },
+        {
+          "op": "expect",
+          "hex": "000100040000000100000000"
+        },
+        {
+          "op": "send",
+          "hex": "000200010000000001020304"
+        },
+        {
+          "op": "expect",
+          "hex": "000200020000000001020304"
+        }
+      ]
+    },
+    {
+      "name": "data_with_syn_before_ack",
+      "description": "The opener may send data together with SYN, before receiving the ACK.",
+      "reference_role": "server",
+      "steps": [
+        {
+          "op": "send",
+          "hex": "0000000100000001000000026869"
+        },
+        {
+          "op": "ref_accept"
+        },
+        {
+          "op": "expect",
+          "hex": "000100020000000100000000"
+        },
+        {
+          "op": "ref_read",
+          "hex": "6869"
+        }
+      ]
+    },
+    {
+      "name": "reference_opens_stream",
+      "description": "The reference, as yamux client, opens stream 1 with WindowUpdate+SYN; peer accepts with ACK; data both ways.",
+      "reference_role": "client",
+      "steps": [
+        {
+          "op": "ref_open"
+        },
+        {
+          "op": "expect",
+          "hex": "000100010000000100000000"
+        },
+        {
+          "op": "send",
+          "hex": "000100020000000100000000"
+        },
+        {
+          "op": "ref_write",
+          "hex": "78"
+        },
+        {
+          "op": "expect",
+          "hex": "00000000000000010000000178"
+        },
+        {
+          "op": "send",
+          "hex": "00000000000000010000000179"
+        },
+        {
+          "op": "ref_read",
+          "hex": "79"
+        }
+      ]
+    },
+    {
+      "name": "window_is_returned",
+      "description": "After the application consumes half the 256 KiB window, the reference returns it with a WindowUpdate.",
+      "reference_role": "server",
+      "steps": [
+        {
+          "op": "send",
+          "hex": "000100010000000100000000"
+        },
+        {
+          "op": "ref_accept"
+        },
+        {
+          "op": "expect",
+          "hex": "000100020000000100000000"
+        },
+        {
+          "op": "send",
+          "hex": "000000000000000100020000",
+          "filler_zeros": 131072
+        },
+        {
+          "op": "ref_read_zeros",
+          "count": 131072
+        },
+        {
+          "op": "expect",
+          "hex": "000100000000000100020000"
+        }
+      ]
+    },
+    {
+      "name": "full_window_is_allowed",
+      "description": "Exactly 262144 bytes of data may be sent before any WindowUpdate.",
+      "reference_role": "server",
+      "steps": [
+        {
+          "op": "send",
+          "hex": "000100010000000100000000"
+        },
+        {
+          "op": "ref_accept"
+        },
+        {
+          "op": "expect",
+          "hex": "000100020000000100000000"
+        },
+        {
+          "op": "send",
+          "hex": "000000000000000100040000",
+          "filler_zeros": 262144
+        },
+        {
+          "op": "send",
+          "hex": "000200010000000001020304"
+        },
+        {
+          "op": "expect",
+          "hex": "000200020000000001020304"
+        }
+      ]
+    },
+    {
+      "name": "window_exceeded_ends_session",
+      "description": "Sending more than the window ends the whole session; the reference may send GoAway(protocol error) before closing.",
+      "reference_role": "server",
+      "steps": [
+        {
+          "op": "send",
+          "hex": "000100010000000100000000"
+        },
+        {
+          "op": "ref_accept"
+        },
+        {
+          "op": "expect",
+          "hex": "000100020000000100000000"
+        },
+        {
+          "op": "send",
+          "hex": "000000000000000100040001",
+          "filler_zeros": 262145
+        },
+        {
+          "op": "expect_closed",
+          "hex": "000300000000000000000001"
+        }
+      ]
+    },
+    {
+      "name": "reset_aborts_stream",
+      "description": "RST aborts the stream: the application's read fails with an error, not EOF. The session continues.",
+      "reference_role": "server",
+      "steps": [
+        {
+          "op": "send",
+          "hex": "000100010000000100000000"
+        },
+        {
+          "op": "ref_accept"
+        },
+        {
+          "op": "expect",
+          "hex": "000100020000000100000000"
+        },
+        {
+          "op": "send",
+          "hex": "000100080000000100000000"
+        },
+        {
+          "op": "ref_read_reset"
+        },
+        {
+          "op": "send",
+          "hex": "000200010000000001020304"
+        },
+        {
+          "op": "expect",
+          "hex": "000200020000000001020304"
+        }
+      ]
+    },
+    {
+      "name": "unknown_stream_data_is_discarded",
+      "description": "Data for a stream that does not exist is discarded without ending the session.",
+      "reference_role": "server",
+      "steps": [
+        {
+          "op": "send",
+          "hex": "000000000000006300000003616263"
+        },
+        {
+          "op": "send",
+          "hex": "000200010000000001020304"
+        },
+        {
+          "op": "expect",
+          "hex": "000200020000000001020304"
+        }
+      ]
+    },
+    {
+      "name": "invalid_version_ends_session",
+      "description": "A header with version other than 0 ends the session.",
+      "reference_role": "server",
+      "steps": [
+        {
+          "op": "send",
+          "hex": "010200010000000000000001"
+        },
+        {
+          "op": "expect_closed"
+        }
+      ]
+    },
+    {
+      "name": "go_away_stops_new_streams",
+      "description": "After receiving GoAway(normal), the reference refuses to open new streams.",
+      "reference_role": "client",
+      "steps": [
+        {
+          "op": "send",
+          "hex": "000300000000000000000000"
+        },
+        {
+          "op": "send",
+          "hex": "000200010000000001020304"
+        },
+        {
+          "op": "expect",
+          "hex": "000200020000000001020304"
+        },
+        {
+          "op": "ref_open_fails"
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.25'
+      - run: scripts/sync-spec.sh --check
       - run: go build ./...
       - run: go vet ./...
       # -race is not optional here: BufferedPipe and the poll/flush loops are

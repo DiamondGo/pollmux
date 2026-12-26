@@ -1,0 +1,39 @@
+{
+  "description": "Binary WebSocket message encoding: one type byte followed by the payload, no length field. Invalid cases must be rejected as a protocol error.",
+  "spec": "PROTOCOL.md §13.2",
+  "cases": [
+    {
+      "name": "data",
+      "valid": true,
+      "type": 1,
+      "data_hex": "68656c6c6f",
+      "hex": "0168656c6c6f"
+    },
+    {
+      "name": "heartbeat",
+      "valid": true,
+      "type": 2,
+      "hex": "02"
+    },
+    {
+      "name": "ack",
+      "valid": true,
+      "type": 5,
+      "offset": 131072,
+      "hex": "050000000000020000"
+    },
+    {
+      "name": "seqdata",
+      "valid": true,
+      "type": 6,
+      "offset": 5,
+      "data_hex": "616263",
+      "hex": "060000000000000005616263"
+    },
+    {
+      "name": "empty_message",
+      "valid": false,
+      "hex": ""
+    }
+  ]
+}

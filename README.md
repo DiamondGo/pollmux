@@ -16,6 +16,18 @@ go get github.com/DiamondGo/pollmux
 
 The library uses HashiCorp yamux and coder/websocket. A client connection implements an ordered byte stream through [`Conn`](client.go#L33); pass it to [`ClientSession()`](yamux.go#L60) on the end that opens yamux streams, and pass the server-side [`Session`](session.go#L24) to [`ServerSession()`](yamux.go#L65) on the end that accepts them. These roles are application choices, not necessarily HTTP client/server roles.
 
+## Wire protocol
+
+The wire protocol is specified in [pollmux-spec](https://github.com/DiamondGo/pollmux-spec), which is authoritative; this repository is its Go reference implementation. Implementations in other languages follow the specification and its test vectors, not this code. The revision this code implements is pinned in [spec/SPEC_VERSION](spec/SPEC_VERSION), and [spec/vectors/](spec/vectors/) is a copy of that revision's vectors, refreshed with `scripts/sync-spec.sh`.
+
+To test another implementation against this one, run the reference server:
+
+```sh
+go run ./cmd/pollmux-testserver -mode yamux-echo -poll-mode stream -websocket -resume
+```
+
+It prints `LISTEN http://host:port` on stdout, then echoes every yamux stream (`-mode raw` echoes session bytes without yamux; `-mode yamux-open` opens a stream towards the client instead). Run it with `-h` for the transport and limit flags.
+
 ## Before deploying
 
 - **Keep yamux keepalive disabled.** Use the session helpers above, or [`YamuxConfig()`](yamux.go#L40). Enabling yamux PING/PONG can close a healthy polling connection.
@@ -404,6 +416,8 @@ go test ./...
 ```
 
 [batch_resume_test.go](batch_resume_test.go) covers deterministic lost upload responses and truncated download bodies, raw offset deduplication/replay, malformed or ambiguous offsets, incomplete and oversized uploads, stalled bodies, lifecycle failures, capability/backward compatibility, concurrent streams, and repeated transport kills for pure-batch and both mixed HTTP combinations. Stream and WebSocket recovery tests are in [resume_test.go](resume_test.go); reconnect timing behavior is covered in [reconnect_test.go](reconnect_test.go).
+
+[vectors_test.go](vectors_test.go) checks this implementation against the specification's test vectors; `go test -run TestSpecVectors -update-vectors .` regenerates them from this implementation, for proposing a vector change to pollmux-spec. [conformance_test.go](conformance_test.go) checks the server's wire behavior section by section, through HTTP and WebSocket only.
 
 ## License
 
