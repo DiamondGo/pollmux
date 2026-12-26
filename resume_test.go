@@ -487,7 +487,11 @@ func TestDetachedResumableSessionOutlivesSessionTimeoutUntilGrace(t *testing.T) 
 		t.Fatal("conditional close killed a resumable session inside its grace")
 	}
 
-	waitFor(t, 2*time.Second, func() bool { _, ok := st.Get(cr.SessionID); return !ok })
+	// The sweeper runs OnDisconnect after removing the session from the store.
+	waitFor(t, 2*time.Second, func() bool { mu.Lock(); defer mu.Unlock(); return len(reasons) > 0 })
+	if _, ok := st.Get(cr.SessionID); ok {
+		t.Fatal("evicted session still in the store")
+	}
 	mu.Lock()
 	defer mu.Unlock()
 	if len(reasons) != 1 || reasons[0] != ReasonEvicted {
