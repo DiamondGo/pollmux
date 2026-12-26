@@ -26,7 +26,22 @@ To test another implementation against this one, run the reference server:
 go run ./cmd/pollmux-testserver -mode yamux-echo -poll-mode stream -websocket -resume
 ```
 
-It prints `LISTEN http://host:port` on stdout, then echoes every yamux stream (`-mode raw` echoes session bytes without yamux; `-mode yamux-open` opens a stream towards the client instead). Run it with `-h` for the transport and limit flags.
+It prints `LISTEN http://host:port` on stdout, then echoes every yamux stream (`-mode raw` echoes session bytes without yamux; `-mode yamux-open` opens a stream towards the client instead). `-close-on MARKER` makes raw mode close the session when it receives that marker, for testing server-initiated close. Run it with `-h` for the transport and limit flags.
+
+To test another server against this one, give it a command line that accepts the same flags and prints the same `LISTEN` line, and run this repository's conformance suite and Go client against it:
+
+```sh
+POLLMUX_CONFORMANCE_SERVER="python -m pollmux.testserver" go test -run 'Conformance|External' .
+```
+
+WebSocket and resume tests are skipped unless `POLLMUX_CONFORMANCE_OFFERS=websocket,resume` says the server offers them.
+
+Other implementations, listed with their levels in pollmux-spec's [COMPATIBILITY.md](https://github.com/DiamondGo/pollmux-spec/blob/main/COMPATIBILITY.md):
+
+- [pollmux-py](https://github.com/DiamondGo/pollmux-py) (Python): client L0–L1, server L0–L2.
+- [pollmux-rs](https://github.com/DiamondGo/pollmux-rs) (Rust): client L0–L1, server L0–L2.
+
+Both interoperate with this implementation: they fall back from WebSocket and resume, which they do not offer or request.
 
 ## Before deploying
 
@@ -417,7 +432,7 @@ go test ./...
 
 [batch_resume_test.go](batch_resume_test.go) covers deterministic lost upload responses and truncated download bodies, raw offset deduplication/replay, malformed or ambiguous offsets, incomplete and oversized uploads, stalled bodies, lifecycle failures, capability/backward compatibility, concurrent streams, and repeated transport kills for pure-batch and both mixed HTTP combinations. Stream and WebSocket recovery tests are in [resume_test.go](resume_test.go); reconnect timing behavior is covered in [reconnect_test.go](reconnect_test.go).
 
-[vectors_test.go](vectors_test.go) checks this implementation against the specification's test vectors; `go test -run TestSpecVectors -update-vectors .` regenerates them from this implementation, for proposing a vector change to pollmux-spec. [conformance_test.go](conformance_test.go) checks the server's wire behavior section by section, through HTTP and WebSocket only.
+[vectors_test.go](vectors_test.go) checks this implementation against the specification's test vectors; `go test -run TestSpecVectors -update-vectors .` regenerates them from this implementation, for proposing a vector change to pollmux-spec. [conformance_test.go](conformance_test.go) checks the server's wire behavior section by section, through HTTP and WebSocket only; with `POLLMUX_CONFORMANCE_SERVER` set it checks that external server instead of this one, and [interop_external_test.go](interop_external_test.go) runs this Go client against it (raw and yamux, over every HTTP transport).
 
 ## License
 
