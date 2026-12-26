@@ -148,7 +148,8 @@ func (st *SessionStore) removeAndMarkClosed(s *Session, requireIdle bool) bool {
 //
 // A session the application closed with Session.Close stays in the store,
 // answering 410, for timeout after it closed; it is then forgotten without
-// onEvict, which only covers sessions the server ends.
+// onEvict, which only covers sessions the server ends, even if a request is
+// still attached (an upload stream can outlive the close).
 func (st *SessionStore) sweep(timeout time.Duration, onEvict func(*Session)) {
 	now := time.Now()
 	var expired []*Session
@@ -157,7 +158,7 @@ func (st *SessionStore) sweep(timeout time.Duration, onEvict func(*Session)) {
 	st.mu.Lock()
 	for id, s := range st.sessions {
 		s.mu.Lock()
-		if s.closed && s.pollInFlight == 0 && now.Sub(s.closedAt) > timeout {
+		if s.closed && now.Sub(s.closedAt) > timeout {
 			delete(st.sessions, id)
 		}
 		if !s.closed && s.pollInFlight == 0 {

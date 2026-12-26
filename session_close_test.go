@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 // TestSweeperForgetsClosedSessions covers a session the application closed
@@ -44,6 +45,10 @@ func TestSweeperForgetsClosedSessions(t *testing.T) {
 				t.Fatalf("poll right after close = %d, want 410", resp.StatusCode)
 			}
 
+			time.Sleep(tc.cfg.SessionTimeout / 2)
+			if _, ok := st.Get(cr.SessionID); !ok {
+				t.Fatal("closed session forgotten before SessionTimeout")
+			}
 			waitFor(t, 5*tc.cfg.SessionTimeout, func() bool { return st.Len() == 0 })
 			resp = poll(t, ts, cr.SessionID, nil, map[string]string{"X-Send-Only": "true"})
 			resp.Body.Close()
