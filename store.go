@@ -145,6 +145,11 @@ func (st *SessionStore) removeAndMarkClosed(s *Session, requireIdle bool) bool {
 // sessions may wait at once; the longest-detached are evicted first. A
 // pure-batch session is only counted once it has been detached longer than
 // its normal gap between polls, so healthy clients are never the excess.
+//
+// A session the application closed with Session.Close stays in the store,
+// answering 410, for timeout after it closed; it is then forgotten without
+// onEvict, which only covers sessions the server ends, even if a request is
+// still attached (an upload stream can outlive the close).
 func (st *SessionStore) sweep(timeout time.Duration, onEvict func(*Session)) {
 	now := time.Now()
 	var expired []*Session
@@ -153,6 +158,9 @@ func (st *SessionStore) sweep(timeout time.Duration, onEvict func(*Session)) {
 	st.mu.Lock()
 	for id, s := range st.sessions {
 		s.mu.Lock()
+		if s.closed && now.Sub(s.closedAt) > timeout {
+			delete(st.sessions, id)
+		}
 		if !s.closed && s.pollInFlight == 0 {
 			switch {
 			case s.rs != nil && !s.rs.isBroken():

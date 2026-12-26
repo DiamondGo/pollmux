@@ -91,6 +91,9 @@ type Session struct {
 	mu         sync.Mutex
 	lastActive time.Time
 	closed     bool
+	// closedAt is when the session was closed; requests answered 410 after
+	// that do not keep a closed session in the store.
+	closedAt time.Time
 	// detachedAt is when pollInFlight last dropped to zero — the moment a
 	// resumable session's grace period starts. Only meaningful when rs is
 	// set; starts at creation so a session whose client never attaches at
@@ -217,6 +220,7 @@ func (s *Session) markClosedLocked() bool {
 		return false
 	}
 	s.closed = true
+	s.closedAt = time.Now()
 	return true
 }
 
