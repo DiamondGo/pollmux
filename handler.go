@@ -741,7 +741,9 @@ func pollSendStream(w http.ResponseWriter, r *http.Request, s *Session, cfg Serv
 	probe := r.Header.Get(HeaderSendStreamProbe) == "true"
 	resumable := s.rs != nil && !probe
 	if resumable {
-		att, err := s.att.attach(attachUp, func() { rc.SetReadDeadline(time.Now()) })
+		body := newBodyKick(rc)
+		defer body.abortIfCut()
+		att, err := s.att.attach(attachUp, body.kick)
 		if err != nil {
 			writeError(w, http.StatusServiceUnavailable, "previous transport is still detaching, retry")
 			return

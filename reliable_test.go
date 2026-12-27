@@ -370,7 +370,7 @@ func TestAttachmentsReplaceStaleOwnerAndTrackCurrent(t *testing.T) {
 	// detach does once its blocked call fails.
 	var first *attachment
 	var err error
-	first, err = a.attach(attachDown, func() { a.detach(first) })
+	first, err = a.attach(attachDown, func() { go a.detach(first) })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -406,7 +406,7 @@ func TestAttachmentsReplaceStaleOwnerAndTrackCurrent(t *testing.T) {
 
 	// attachBoth claims both directions; kickAll clears them.
 	var both *attachment
-	both, err = a.attach(attachBoth, func() { a.detach(both) })
+	both, err = a.attach(attachBoth, func() { go a.detach(both) })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -426,5 +426,25 @@ func TestAttachmentsReplaceStaleOwnerAndTrackCurrent(t *testing.T) {
 	a.endResume()
 	if !a.beginResume() {
 		t.Fatal("beginResume after endResume must succeed")
+	}
+}
+
+// A replacement can pick up the current owner just as that owner detaches.
+// Its kick must then do nothing: the old handler has returned, and its
+// connection may already be serving the client's next request.
+func TestAttachmentsNeverKickAReleasedOwner(t *testing.T) {
+	a := newAttachments()
+	kicked := 0
+	old, err := a.attach(attachUp, func() { kicked++ })
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.detach(old)
+	if err := old.kickAndWait(); err != nil {
+		t.Fatal(err)
+	}
+	a.detach(old)
+	if kicked != 0 {
+		t.Fatalf("released attachment kicked %d times", kicked)
 	}
 }

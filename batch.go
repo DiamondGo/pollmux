@@ -77,15 +77,20 @@ func pollBatchResumable(w http.ResponseWriter, r *http.Request, s *Session, st *
 		return
 	}
 	kind := attachDown
+	var body *bodyKick
 	if send {
 		kind = attachUp
 		// Set this before publishing the attachment: a concurrent resume must
 		// never have its cancellation deadline overwritten by a later reset.
 		rc.SetReadDeadline(time.Now().Add(cfg.PollTimeout + defaultStreamReadGrace))
+		body = newBodyKick(rc)
+		defer body.abortIfCut()
 	}
 	att, err := s.att.attach(kind, func() {
 		cancel()
-		rc.SetReadDeadline(time.Now())
+		if body != nil {
+			body.kick()
+		}
 		rc.SetWriteDeadline(time.Now())
 		s.rs.interruptOut()
 	})
@@ -101,6 +106,7 @@ func pollBatchResumable(w http.ResponseWriter, r *http.Request, s *Session, st *
 	var data []byte
 	if send {
 		data, err = io.ReadAll(http.MaxBytesReader(w, r.Body, int64(cfg.MaxSendBytes)))
+		body.doneReading()
 		if err != nil {
 			var tooLarge *http.MaxBytesError
 			if errors.As(err, &tooLarge) {
