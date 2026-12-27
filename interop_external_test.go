@@ -5,7 +5,9 @@ import (
 	"context"
 	"io"
 	"math/rand"
+	"net"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -16,7 +18,8 @@ import (
 
 // The reference client against an external server (POLLMUX_CONFORMANCE_SERVER,
 // see conformance_test.go), over every transport combination the server can
-// negotiate without WebSocket or resume.
+// negotiate, WebSocket and resume included when POLLMUX_CONFORMANCE_OFFERS
+// lists "websocket" and "resume".
 
 func externalServer(t *testing.T, args ...string) string {
 	t.Helper()
@@ -186,6 +189,214 @@ func TestExternalServerCloseEndsConn(t *testing.T) {
 			case <-time.After(15 * time.Second):
 				t.Fatal("conn still open after the server closed the session")
 			}
+		})
+	}
+}
+
+// externalOffers skips unless POLLMUX_CONFORMANCE_OFFERS lists every name.
+func externalOffers(t *testing.T, names ...string) {
+	t.Helper()
+	offers := strings.Split(os.Getenv("POLLMUX_CONFORMANCE_OFFERS"), ",")
+	for _, n := range names {
+		if !slices.Contains(offers, n) {
+			t.Skipf("external server does not offer %s", n)
+		}
+	}
+}
+
+// externalResumeArgs are short timings so that a killed transport is
+// noticed, and resumed, within a test's patience.
+var externalResumeArgs = []string{
+	"-poll-mode", "stream", "-websocket", "-resume",
+	"-poll-timeout", "500ms", "-session-timeout", "1s", "-heartbeat", "200ms",
+	"-stream-max-duration", "2s", "-resume-grace", "3s", "-poll-buffer", "65536", "-max-send", "262144",
+}
+
+var externalResumableTransports = []struct {
+	name   string
+	stream bool
+	upload string
+	ws     bool
+	resume bool
+}{
+	{"websocket", false, "", true, false},
+	{"websocket_resume", false, "", true, true},
+	{"stream_both_resume", true, pollmux.PollModeStream, false, true},
+	{"stream_probed_resume", true, "", false, true},
+	{"batch_resume", false, pollmux.PollModeBatch, false, true},
+	{"stream_download_resume", true, pollmux.PollModeBatch, false, true},
+	{"stream_upload_resume", false, pollmux.PollModeStream, false, true},
+}
+
+func externalResumeConnector(tc int) *pollmux.Connector {
+	t := externalResumableTransports[tc]
+	return &pollmux.Connector{
+		PollGrace:              300 * time.Millisecond,
+		SendTimeout:            time.Second,
+		DialTimeout:            time.Second,
+		PreferStream:           t.stream,
+		UploadStreamPreference: t.upload,
+		PreferWebSocket:        t.ws,
+		PreferResume:           t.resume,
+	}
+}
+
+// killProxy relays TCP to the external server and can drop every relayed
+// connection at once, as a CDN's connection-age cutoff does.
+type killProxy struct {
+	ln      net.Listener
+	backend string
+	mu      sync.Mutex
+	conns   map[net.Conn]struct{}
+}
+
+func newKillProxy(t *testing.T, backendURL string) *killProxy {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := &killProxy{ln: ln, backend: strings.TrimPrefix(backendURL, "http://"), conns: map[net.Conn]struct{}{}}
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			go p.relay(c)
+		}
+	}()
+	t.Cleanup(func() { ln.Close(); p.killAll() })
+	return p
+}
+
+func (p *killProxy) url() string { return "http://" + p.ln.Addr().String() }
+
+func (p *killProxy) relay(client net.Conn) {
+	backend, err := net.Dial("tcp", p.backend)
+	if err != nil {
+		client.Close()
+		return
+	}
+	p.mu.Lock()
+	p.conns[client], p.conns[backend] = struct{}{}, struct{}{}
+	p.mu.Unlock()
+	done := make(chan struct{}, 2)
+	go func() { io.Copy(backend, client); done <- struct{}{} }()
+	go func() { io.Copy(client, backend); done <- struct{}{} }()
+	<-done
+	p.mu.Lock()
+	delete(p.conns, client)
+	delete(p.conns, backend)
+	p.mu.Unlock()
+	client.Close()
+	backend.Close()
+}
+
+func (p *killProxy) killAll() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for c := range p.conns {
+		c.Close()
+	}
+}
+
+func TestExternalResumableRawEcho(t *testing.T) {
+	externalOffers(t, "websocket", "resume")
+	url := externalServer(t, append([]string{"-mode", "raw"}, externalResumeArgs...)...)
+	for i, tc := range externalResumableTransports {
+		t.Run(tc.name, func(t *testing.T) {
+			echoCheck(t, externalConnect(t, url, externalResumeConnector(i)), 1<<20, 10000)
+		})
+	}
+}
+
+func TestExternalServerCloseEndsResumableConn(t *testing.T) {
+	externalOffers(t, "websocket", "resume")
+	url := externalServer(t, append([]string{"-mode", "raw", "-close-on", "<<bye>>"}, externalResumeArgs...)...)
+	for i, tc := range externalResumableTransports {
+		t.Run(tc.name, func(t *testing.T) {
+			conn := externalConnect(t, url, externalResumeConnector(i))
+			echoCheck(t, conn, 1000, 1000)
+			if _, err := conn.Write([]byte("<<bye>>")); err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case <-conn.TransportFailed():
+			case <-time.After(15 * time.Second):
+				t.Fatal("conn still open after the server closed the session")
+			}
+		})
+	}
+}
+
+// The transport is killed repeatedly during a bulk yamux echo; a resumable
+// session keeps every byte, its stream and its id.
+func TestExternalResumeSurvivesKills(t *testing.T) {
+	externalOffers(t, "websocket", "resume")
+	url := externalServer(t, append([]string{"-mode", "yamux-echo"}, externalResumeArgs...)...)
+	for i, tc := range externalResumableTransports {
+		if !tc.resume {
+			continue
+		}
+		t.Run(tc.name, func(t *testing.T) {
+			proxy := newKillProxy(t, url)
+			conn := externalConnect(t, proxy.url(), externalResumeConnector(i))
+			id := conn.SessionID()
+			sess, err := pollmux.ClientSession(conn)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer sess.Close()
+			st, err := sess.OpenStream()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer st.Close()
+
+			const chunk = 32 << 10
+			data := make([]byte, 64*chunk)
+			rand.New(rand.NewSource(int64(i))).Read(data)
+			got := make(chan []byte, 1)
+			go func() {
+				b := make([]byte, len(data))
+				if _, err := io.ReadFull(st, b); err != nil {
+					b = nil
+				}
+				got <- b
+			}()
+			kills := 0
+			for off := 0; off < len(data); off += chunk {
+				if _, err := st.Write(data[off : off+chunk]); err != nil {
+					t.Fatalf("write at %d: %v", off, err)
+				}
+				if off > 0 && (off/chunk)%12 == 0 {
+					proxy.killAll()
+					kills++
+				}
+			}
+			select {
+			case b := <-got:
+				if !bytes.Equal(b, data) {
+					t.Fatalf("echo differs after %d kills", kills)
+				}
+			case <-time.After(60 * time.Second):
+				t.Fatalf("echo did not complete across %d kills", kills)
+			}
+			select {
+			case <-conn.TransportFailed():
+				t.Fatal("the session was not kept across the kills")
+			default:
+			}
+			if conn.SessionID() != id {
+				t.Fatal("session id changed")
+			}
+			second, err := sess.OpenStream()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer second.Close()
+			echoCheck(t, second, 1000, 100)
 		})
 	}
 }
