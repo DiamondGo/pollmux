@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/http/httptrace"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -1001,3 +1002,73 @@ func (w *statusWriter) WriteHeader(code int) {
 }
 
 func (w *statusWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
+
+// A displaced batch poll must leave its keep-alive connection usable. Its
+// kick used to set a read deadline that failed net/http's background read on
+// the connection, which cancels the context of every later request there:
+// each answered with a header-less empty 200.
+func TestBatchResumeDisplacedPollLeavesConnectionUsable(t *testing.T) {
+	cfg := testResumeServerConfig()
+	cfg.SessionTimeout = time.Second
+	ts, st := newResumeTestServer(t, cfg, Hooks{})
+	cr := connectResumableBatch(t, ts)
+	s, _ := st.Get(cr.SessionID)
+
+	clientA := &http.Client{Transport: &http.Transport{MaxConnsPerHost: 1}}
+	clientB := &http.Client{Transport: &http.Transport{MaxConnsPerHost: 1}}
+	t.Cleanup(clientA.CloseIdleConnections)
+	t.Cleanup(clientB.CloseIdleConnections)
+	poll := func(c *http.Client, send bool, off uint64, body string) (*http.Response, string, bool) {
+		req, _ := http.NewRequest(http.MethodPost, ts.URL+"/tunnel/"+cr.SessionID+"/poll", strings.NewReader(body))
+		setBatchOffset(req.Header, HeaderRecvOffset, 0)
+		if send {
+			req.Header.Set(HeaderSendOnly, "true")
+			setBatchOffset(req.Header, HeaderSendOffset, off)
+		} else {
+			req.Header.Set(HeaderReceiveOnly, "true")
+		}
+		var reused bool
+		req = req.WithContext(httptrace.WithClientTrace(req.Context(), &httptrace.ClientTrace{
+			GotConn: func(info httptrace.GotConnInfo) { reused = info.Reused },
+		}))
+		resp, err := c.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return resp, string(data), reused
+	}
+
+	// The background read only fails if the kick lands before net/http
+	// aborts that read itself, so one displacement rarely shows the bug.
+	for i := range uint64(50) {
+		parked := make(chan struct{})
+		go func() {
+			defer close(parked)
+			poll(clientA, false, 0, "")
+		}()
+		waitFor(t, time.Second, func() bool {
+			s.att.mu.Lock()
+			defer s.att.mu.Unlock()
+			return s.att.down != nil
+		})
+		resp, _, _ := poll(clientB, false, 0, "")
+		if resp.StatusCode != http.StatusNoContent {
+			t.Fatalf("displacing poll = %d", resp.StatusCode)
+		}
+		<-parked
+
+		resp, _, reused := poll(clientA, true, 3*i, "abc")
+		if !reused {
+			t.Fatal("the upload did not reuse the displaced poll's connection")
+		}
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("upload %d on the displaced poll's connection = %d", i, resp.StatusCode)
+		}
+		requireBatchOffset(t, resp, HeaderRecvOffset, 3*(i+1))
+	}
+}

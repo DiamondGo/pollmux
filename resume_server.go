@@ -26,10 +26,61 @@ const (
 // handler return promptly from wherever it is blocked — a parked pipe wait,
 // a network write to a peer that is no longer reading — and done is closed
 // when it has actually let go.
+//
+// kick never runs once the handler has detached: it sets deadlines on the
+// handler's connection, and after the handler returns a keep-alive
+// connection is already serving the client's next request, which a late
+// kick would cancel (a header-less empty 200 for a batch request).
 type attachment struct {
 	kick     func()
 	done     chan struct{}
-	doneOnce sync.Once
+	mu       sync.Mutex
+	released bool
+}
+
+// bodyKick is the part of a kick that gets a handler out of a blocked
+// request-body read: a past read deadline. Once net/http has the whole body
+// it runs a background read on the connection, and a deadline failing that
+// read cancels the context of every later request on the keep-alive
+// connection. So the deadline is only set while the body is still being
+// read, and a handler whose read it may have cut closes the connection
+// (abortIfCut) rather than hand it back for reuse.
+type bodyKick struct {
+	mu      sync.Mutex
+	rc      *http.ResponseController
+	reading bool
+	cut     bool
+}
+
+func newBodyKick(rc *http.ResponseController) *bodyKick {
+	return &bodyKick{rc: rc, reading: true}
+}
+
+func (b *bodyKick) kick() {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.reading {
+		b.rc.SetReadDeadline(time.Now())
+		b.cut = true
+	}
+}
+
+// doneReading ends the window in which kick may touch the read deadline.
+func (b *bodyKick) doneReading() {
+	b.mu.Lock()
+	b.reading = false
+	b.mu.Unlock()
+}
+
+// abortIfCut must run before the handler returns normally.
+func (b *bodyKick) abortIfCut() {
+	b.doneReading()
+	b.mu.Lock()
+	cut := b.cut
+	b.mu.Unlock()
+	if cut {
+		panic(http.ErrAbortHandler)
+	}
 }
 
 // attachments enforces one transport per direction on a resumable session.
@@ -108,7 +159,12 @@ func (a *attachments) detach(att *attachment) {
 		a.up = nil
 	}
 	a.mu.Unlock()
-	att.doneOnce.Do(func() { close(att.done) })
+	att.mu.Lock()
+	defer att.mu.Unlock()
+	if !att.released {
+		att.released = true
+		close(att.done)
+	}
 }
 
 // isCurrent reports whether att still owns at least one direction — a
@@ -138,7 +194,11 @@ func (a *attachments) kickAll() error {
 }
 
 func (att *attachment) kickAndWait() error {
-	att.kick()
+	att.mu.Lock()
+	if !att.released {
+		att.kick()
+	}
+	att.mu.Unlock()
 	select {
 	case <-att.done:
 		return nil
