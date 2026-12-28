@@ -38,10 +38,11 @@ WebSocket and resume tests are skipped unless `POLLMUX_CONFORMANCE_OFFERS=websoc
 
 Other implementations, listed with their levels in pollmux-spec's [COMPATIBILITY.md](https://github.com/DiamondGo/pollmux-spec/blob/main/COMPATIBILITY.md):
 
-- [pollmux-py](https://github.com/DiamondGo/pollmux-py) (Python): client L0–L1, server L0–L2.
-- [pollmux-rs](https://github.com/DiamondGo/pollmux-rs) (Rust): client L0–L1, server L0–L2.
+- [pollmux-py](https://github.com/DiamondGo/pollmux-py) (Python): client and server, L0–L4.
+- [pollmux-rs](https://github.com/DiamondGo/pollmux-rs) (Rust): client and server, L0–L4.
+- [pollmux-cpp](https://github.com/DiamondGo/pollmux-cpp) (C++20): client and server, L0–L4.
 
-Both interoperate with this implementation: they fall back from WebSocket and resume, which they do not offer or request.
+Each is tested against this implementation in both directions, including WebSocket and resume.
 
 ## Before deploying
 
@@ -57,10 +58,10 @@ All handlers for a deployment should share one store, configuration, and hook se
 | Method | Path | Handler |
 |---|---|---|
 | POST | `/tunnel/connect` | [`ConnectHandler()`](handler.go#L291) |
-| POST | `/tunnel/{id}/poll` | [`PollHandler()`](handler.go#L434), for both HTTP directions |
-| DELETE | `/tunnel/{id}` | [`DeleteHandler()`](handler.go#L848) |
+| POST | `/tunnel/{id}/poll` | [`PollHandler()`](handler.go#L436), for both HTTP directions |
+| DELETE | `/tunnel/{id}` | [`DeleteHandler()`](handler.go#L852) |
 | GET | `/tunnel/{id}/ws` | [`WebSocketHandler()`](websocket.go#L62), when WebSocket is offered |
-| POST | `/tunnel/{id}/resume` | [`ResumeHandler()`](resume_server.go#L208), when resume is offered |
+| POST | `/tunnel/{id}/resume` | [`ResumeHandler()`](resume_server.go#L268), when resume is offered |
 
 The following is a **routing helper for an existing Go server**, not a complete application. It requires imports for `net/http` and `github.com/DiamondGo/pollmux`. Supply a non-nil authentication/authorization middleware and application hooks; the connect hook should start application session processing asynchronously rather than wait for streams before returning. Mount the returned handler at the server root, and call the returned stop function during shutdown.
 
@@ -160,7 +161,7 @@ The configured [`MaxStreamWindowSize`](yamux.go#L27) is 256 KiB, yamux's **minim
 
 The flow-control buffering budget is roughly window size × concurrent streams: **256 KiB × 256 streams ≈ 64 MiB per tunnel**, multiplied by the number of tunnels in a multi-tenant deployment. This is not a hard bound on total process memory: pipes, replay buffers, HTTP bodies, and application state add overhead. [`BufferedPipe`](pipe.go#L23) itself has no backpressure; normal yamux flow control is what bounds ordinary stream traffic. Applications writing arbitrary bytes directly to a connection cannot assume the same protection.
 
-Limit concurrent streams rather than trying to shrink the window below yamux's floor. Use [`BufferedPipe.HiWater()`](pipe.go#L65), [`Session.HiWater()`](session.go#L328), and [`ServerConfig.HighWaterWarn`](handler.go#L65) to observe actual buffering.
+Limit concurrent streams rather than trying to shrink the window below yamux's floor. Use [`BufferedPipe.HiWater()`](pipe.go#L65), [`Session.HiWater()`](session.go#L332), and [`ServerConfig.HighWaterWarn`](handler.go#L65) to observe actual buffering.
 
 ## Transport behavior and caveats
 
@@ -242,7 +243,7 @@ Resume requires all of the following:
 
 1. [`Connector.PreferResume`](client.go#L150) is true.
 2. [`ServerConfig.EnableResume`](handler.go#L111) is true.
-3. [`ResumeHandler()`](resume_server.go#L208) is mounted at `POST /{prefix}/{id}/resume` behind the **same authentication middleware as poll, DELETE, and WebSocket**.
+3. [`ResumeHandler()`](resume_server.go#L268) is mounted at `POST /{prefix}/{id}/resume` behind the **same authentication middleware as poll, DELETE, and WebSocket**.
 4. The connect response actually negotiates `resumable: true`.
 
 The API switches remain the same: the client requests `prefer_resume` and the server responds with `resumable`. New clients automatically send [`ConnectRequest.BatchResume`](protocol.go#L192), wire field `batch_resume`, when requesting resume. This capability **does not enable resume on its own**. New servers echo [`ConnectResponse.BatchResume`](protocol.go#L321) only for resumable sessions when the client advertised it.
@@ -267,7 +268,7 @@ On transport failure, the client stops both directions, then sends `POST /{prefi
 
 **The session ID, server session, and yamux session stay the same.** A successful recovery is internal to the connection and does not close its transport-failed signal. Reads can block through the outage. Transport-level writes queue locally without waiting for the network, avoiding yamux's connection write timeout during recovery, but **application/yamux stream writes can still block on flow control** once their window is exhausted. Application contexts, stream deadlines, and business timeouts still apply; resume does not suspend or extend them. This is ordered byte-stream recovery, not a guarantee that an application has processed or committed a business operation.
 
-During a valid detached grace period, the server does not evict the session using ordinary idle timeout. [`CloseSessionIfNoPollInFlight()`](handler.go#L900) also treats it as busy, so a reaper using that helper need not learn a separate resume policy. Applications can inspect [`Session.Resumable()`](session.go#L127) and [`Session.ResumeDeadline()`](session.go#L137) for monitoring. Explicit session close, DELETE, and shutdown still terminate it; resume never resurrects a deliberately closed session. Once the grace has run out, any late attach (poll, upload, WebSocket, or resume) gets 410 even if the sweeper has not evicted the session yet, so the recovery window is exactly `resume_grace_ms`.
+During a valid detached grace period, the server does not evict the session using ordinary idle timeout. [`CloseSessionIfNoPollInFlight()`](handler.go#L904) also treats it as busy, so a reaper using that helper need not learn a separate resume policy. Applications can inspect [`Session.Resumable()`](session.go#L130) and [`Session.ResumeDeadline()`](session.go#L140) for monitoring. Explicit session close, DELETE, and shutdown still terminate it; resume never resurrects a deliberately closed session. Once the grace has run out, any late attach (poll, upload, WebSocket, or resume) gets 410 even if the sweeper has not evicted the session yet, so the recovery window is exactly `resume_grace_ms`.
 
 ### Resumable batch wire behavior
 
@@ -298,7 +299,7 @@ Pure-batch resumable sessions must have [`Connector.PollInterval`](client.go#L86
 | [`MaxReplayBytes`](handler.go#L126) on the server and [`Connector.MaxReplayBytes`](client.go#L155) on the client | 16 MiB per outgoing direction; independently configured, not negotiated |
 | [`ServerConfig.MaxDetachedResumable`](handler.go#L136) | 1,024 detached resumable sessions; the sweeper evicts longest-detached first; negative disables the cap. A pure-batch session counts only after it has been detached longer than the client's declared `poll_interval_ms` (clamped to the grace) plus 10 seconds, because a healthy one has nothing attached between polls |
 
-Start the configured [`StartSweeper()`](handler.go#L914) to enforce grace expiry and the detached-session cap. A detached session retains application state and replay memory, so grace and population limits are important memory controls, not just retry tuning. The replay limit covers retained, transmitted-but-unacknowledged bytes, not all queued data or total session memory. Normal yamux windowing helps bound pending traffic per active stream, but concurrency still matters.
+Start the configured [`StartSweeper()`](handler.go#L918) to enforce grace expiry and the detached-session cap. A detached session retains application state and replay memory, so grace and population limits are important memory controls, not just retry tuning. The replay limit covers retained, transmitted-but-unacknowledged bytes, not all queued data or total session memory. Normal yamux windowing helps bound pending traffic per active stream, but concurrency still matters.
 
 Recovery ends and the client signals transport failure for a fresh-session reconnect when, for example:
 
@@ -434,7 +435,7 @@ go test ./...
 
 [batch_resume_test.go](batch_resume_test.go) covers deterministic lost upload responses and truncated download bodies, raw offset deduplication/replay, malformed or ambiguous offsets, incomplete and oversized uploads, stalled bodies, lifecycle failures, capability/backward compatibility, concurrent streams, and repeated transport kills for pure-batch and both mixed HTTP combinations. Stream and WebSocket recovery tests are in [resume_test.go](resume_test.go); reconnect timing behavior is covered in [reconnect_test.go](reconnect_test.go).
 
-[vectors_test.go](vectors_test.go) checks this implementation against the specification's test vectors; `go test -run TestSpecVectors -update-vectors .` regenerates them from this implementation, for proposing a vector change to pollmux-spec. [conformance_test.go](conformance_test.go) checks the server's wire behavior section by section, through HTTP and WebSocket only; with `POLLMUX_CONFORMANCE_SERVER` set it checks that external server instead of this one, and [interop_external_test.go](interop_external_test.go) runs this Go client against it (raw and yamux, over every HTTP transport).
+[vectors_test.go](vectors_test.go) checks this implementation against the specification's test vectors; `go test -run TestSpecVectors -update-vectors .` regenerates them from this implementation, for proposing a vector change to pollmux-spec. [conformance_test.go](conformance_test.go) checks the server's wire behavior section by section, through HTTP and WebSocket only; with `POLLMUX_CONFORMANCE_SERVER` set it checks that external server instead of this one, and [interop_external_test.go](interop_external_test.go) runs this Go client against it (raw and yamux, over every HTTP transport, WebSocket, and resumable transports across connection kills).
 
 ## License
 
